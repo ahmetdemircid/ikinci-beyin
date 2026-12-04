@@ -1,0 +1,69 @@
+name: Surum yayini
+
+# v ile baslayan etiket (ornek v2026-12-04.2) gonderilince: etiket surum.txt ile ayni mi,
+# SURUMLER.md'de notu var mi, testler uc isletim sisteminde geciyor mu; hepsi tamamsa paketi
+# (zip + .sha256) kurar ve kararli surum olarak yayimlar. Testi gecmeyen surum yayimlanmaz.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  dogrula:
+    runs-on: ubuntu-latest
+    outputs:
+      surum: ${{ steps.surum.outputs.surum }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: surum
+        name: Etiket, surum.txt ve SURUMLER.md uyumu
+        run: |
+          surum="$(tr -d '[:space:]' < .claude/skills/sistemi-guncelle/surum.txt)"
+          etiket="${GITHUB_REF_NAME#v}"
+          if [ "$surum" != "$etiket" ]; then echo "Etiket ($etiket) surum.txt ($surum) ile ayni degil"; exit 1; fi
+          grep -q "^## $surum" SURUMLER.md || { echo "SURUMLER.md'de '## $surum' bolumu yok"; exit 1; }
+          echo "surum=$surum" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: dogrula
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          PYTHONIOENCODING: utf-8
+        run: python testler/tasima_ve_guncelleme_testi.py
+
+  yayimla:
+    needs: [dogrula, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paket ve dogrulama dosyasi
+        env:
+          SURUM: ${{ needs.dogrula.outputs.surum }}
+        run: |
+          paket="ikinci-beyin-${SURUM}.zip"
+          git archive --format=zip --prefix=ikinci-beyin/ -o "$paket" HEAD
+          sha256sum "$paket" > "$paket.sha256"
+          awk -v s="## $SURUM" 'index($0,s)==1{a=1;next} a&&/^## /{exit} a' SURUMLER.md > notlar.md
+      - name: Kararli surum olarak yayimla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ needs.dogrula.outputs.surum }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "ikinci-beyin-${SURUM}.zip" "ikinci-beyin-${SURUM}.zip.sha256" \
+            --title "$SURUM" --notes-file notlar.md --latest

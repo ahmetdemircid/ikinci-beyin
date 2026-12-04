@@ -1,0 +1,61 @@
+name: Hata bildirimi
+description: Bir şey çalışmıyor ya da beklediğin gibi çalışmıyor.
+title: "[Hata] "
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        En kolay yol: ikinci beyin klasöründe Claude'a **"hata bildir"** yaz. Sürümü, sistemi ve hata çıktısını kendisi toplar, kişisel bilgileri temizler ve bu formu senin yerine doldurur.
+
+        Elle dolduruyorsan: API anahtarı, şifre, kendi notlarının içeriği, müşteri ya da başka birinin bilgisi gibi şeyleri **yazma**. Hata çıktısındaki kişisel yolları `C:\Users\<ad>` yerine `~` olarak yaz.
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+      description: Ne yapmaya çalıştın, gerçekte ne oldu, ne olmasını bekliyordun?
+      placeholder: "\"Günü kapat\" dedim, DEVAM.md güncellenmedi ve şu hata çıktı..."
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Nasıl tekrarlanır?
+      description: Gerçekten yaptığın adımlar. Bilmiyorsan boş bırak.
+      placeholder: |
+        1. ...
+        2. ...
+  - type: input
+    id: surum
+    attributes:
+      label: Sürüm
+      description: "`.claude/skills/sistemi-guncelle/surum.txt` dosyasındaki satır"
+      placeholder: "2026-12-04.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: isletim-sistemi
+    attributes:
+      label: İşletim sistemi
+      options: ["Windows", "macOS", "Linux"]
+    validations:
+      required: true
+  - type: dropdown
+    id: arac
+    attributes:
+      label: Hangi araçta oldu?
+      multiple: true
+      options: ["Claude Code", "Codex", "Antigravity (agy)", "Bilmiyorum"]
+    validations:
+      required: true
+  - type: textarea
+    id: cikti
+    attributes:
+      label: Hata çıktısı
+      description: Kişisel bilgilerden temizlenmiş gerçek çıktı. Yoksa boş bırak.
+      render: text
+  - type: textarea
+    id: ek
+    attributes:
+      label: Ek bilgi
+      description: Daha önceki bir sürümde çalışıyor muydu, ekran görüntüsü, başka bir şey.

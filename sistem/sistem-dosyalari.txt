@@ -8,6 +8,7 @@
 .claude/skills/saglik-kontrolu/
 .claude/skills/beceri-ogren/
 .claude/skills/sistemi-guncelle/
+.claude/skills/hata-bildir/
 sistem/sistem-dosyalari.txt
 sistem/kur.py
 sistem/guncelle.py

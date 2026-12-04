@@ -1,0 +1,44 @@
+name: Testler
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        python: ["3.9", "3.13"]
+        exclude:
+          - os: ubuntu-latest  # Ubuntu 26.04 kalibinda Python 3.9 yok
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # yukseltme testi eski bir surumu git gecmisinden cikarir
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Sozdizimi
+        run: python -m compileall -q sistem testler
+      - name: Tasima, kopyalama ve guncelleme testleri
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python testler/tasima_ve_guncelleme_testi.py

@@ -1,7 +1,7 @@
 """Klasor tasima, kopyalama, kok bulma ve kararli surumden guncelleme testleri (gelistirici testi).
 
 Kullanicinin klasorune dokunmaz: her sey gecici bir klasorde kurulur.
-Calistir:  python testler/tasima_ve_guncelleme_testi.py [--eski-commit 128b3f4]
+Calistir:  python testler/tasima_ve_guncelleme_testi.py [--eski-commit v2026-11-16.4]
 Model cagrisi yok: kancanin arka plan iscisi (ozetci) testte baslatilmaz.
 """
 import hashlib
@@ -18,7 +18,8 @@ from pathlib import Path
 
 SABLON = Path(__file__).resolve().parent.parent
 PY = sys.executable
-ESKI = sys.argv[sys.argv.index("--eski-commit") + 1] if "--eski-commit" in sys.argv else "128b3f4"
+SURUM = (SABLON / ".claude/skills/sistemi-guncelle/surum.txt").read_text(encoding="utf-8").strip()
+ESKI = sys.argv[sys.argv.index("--eski-commit") + 1] if "--eski-commit" in sys.argv else "v2026-11-16.4"
 sonuc = []
 
 
@@ -90,7 +91,7 @@ def paket_yap(kaynak_klasor, hedef_zip):
 
 
 def main():
-    gecici = Path(tempfile.mkdtemp(prefix="ib-test-"))
+    gecici = Path(tempfile.mkdtemp(prefix="ib-test-")).resolve()  # macOS: /var -> /private/var
     print(f"Test klasoru: {gecici}")
     try:
         # ---------- 1. Tasima ----------
@@ -149,7 +150,7 @@ def main():
             shutil.copy(c / "sistem" / ad, dis / ad)
         r = calis(dis / "kur.py", cwd=dis)
         kontrol("4a disaridaki kur.py yazmadan durdu", r.returncode == 2 and "bulunamadı" in r.stdout
-                and list(dis.iterdir()) == sorted(dis.iterdir()) and not (dis / ".claude").exists(), r.stdout)
+                and sorted(p.name for p in dis.iterdir()) == ["guncelle.py", "kur.py"], r.stdout)
         r = calis(dis / "guncelle.py", "--kontrol", cwd=dis)
         kontrol("4b disaridaki guncelle.py yazmadan durdu", r.returncode == 2 and "bulunamadı" in r.stdout, r.stdout)
         (dis / "hafiza").mkdir()
@@ -171,9 +172,14 @@ def main():
         r = calis(yeni / "sistem" / "guncelle.py", "--uygula", "--kaynak", yeni, "--hedef", eski, cwd=eski)
         kontrol("5b yukseltme calisti", r.returncode == 0, r.stdout + r.stderr)
         surum = (eski / ".claude/skills/sistemi-guncelle/surum.txt").read_text(encoding="utf-8").strip()
-        kontrol("5c surum yeni oldu", surum == "2026-12-04.1", surum)
+        kontrol("5c surum yeni oldu", surum == SURUM, surum)
         kontrol("5d yeni kok bulma kodu geldi", "def kok_bul" in (eski / "sistem/kur.py").read_text(encoding="utf-8")
                 and "def onar" in (eski / "sistem/hafiza/kanca.py").read_text(encoding="utf-8"))
+        yeni_skiller = [s.strip().rstrip("/") for s in (yeni / "sistem/sistem-dosyalari.txt").read_text(
+            encoding="utf-8").splitlines() if s.startswith(".claude/skills/")]
+        kontrol("5i sistem skill'lerinin hepsi kullaniciya ulasti",
+                all((eski / s / "SKILL.md").is_file() for s in yeni_skiller),
+                [s for s in yeni_skiller if not (eski / s / "SKILL.md").is_file()])
         kontrol("5e kullanici dosyasina dokunulmadi",
                 (eski / "context/ben.md").read_text(encoding="utf-8") == "kullanici dosyasi\n")
         r = calis(yeni / "sistem" / "guncelle.py", "--kontrol", "--kaynak", yeni, "--hedef", eski, cwd=eski)
@@ -189,7 +195,7 @@ def main():
         # ---------- 6. Kararli surumden indirme + SHA-256 ----------
         sunucu_kok = gecici / "sunucu"
         sunucu_kok.mkdir()
-        paket = sunucu_kok / "ikinci-beyin-2026-12-04.1.zip"
+        paket = sunucu_kok / f"ikinci-beyin-{SURUM}.zip"
         paket_yap(yeni, paket)
         dogru = hashlib.sha256(paket.read_bytes()).hexdigest()
 
@@ -205,8 +211,8 @@ def main():
         adres = f"http://127.0.0.1:{srv.server_port}"
 
         def surum_json(ozet):
-            (sunucu_kok / "ikinci-beyin-2026-12-04.1.zip.sha256").write_text(f"{ozet}  {paket.name}\n")
-            (sunucu_kok / "latest.json").write_text(json.dumps({"tag_name": "v2026-12-04.1", "assets": [
+            (sunucu_kok / f"ikinci-beyin-{SURUM}.zip.sha256").write_text(f"{ozet}  {paket.name}\n")
+            (sunucu_kok / "latest.json").write_text(json.dumps({"tag_name": f"v{SURUM}", "assets": [
                 {"name": paket.name, "browser_download_url": f"{adres}/{paket.name}"},
                 {"name": paket.name + ".sha256", "browser_download_url": f"{adres}/{paket.name}.sha256"}]}))
 
@@ -223,7 +229,7 @@ def main():
 
         surum_json(dogru)
         r = indir_dene()
-        kontrol("6a dogru ozetli paket indirildi ve dogrulandi", r.returncode == 0 and "2026-12-04.1" in r.stdout,
+        kontrol("6a dogru ozetli paket indirildi ve dogrulandi", r.returncode == 0 and SURUM in r.stdout,
                 r.stdout + r.stderr)
         surum_json("0" * 64)
         r = indir_dene()

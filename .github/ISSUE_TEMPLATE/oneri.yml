@@ -1,0 +1,22 @@
+name: Öneri
+description: Eksik bulduğun bir şey ya da yeni bir fikir.
+title: "[Öneri] "
+labels: ["öneri"]
+body:
+  - type: textarea
+    id: ihtiyac
+    attributes:
+      label: Neye ihtiyacın var?
+      description: Hangi işi yaparken neyi eksik buldun? Çözümden önce ihtiyacı anlat.
+      placeholder: "Her sabah aynı üç dosyayı elle açıyorum, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: fikir
+    attributes:
+      label: Aklındaki çözüm
+      description: Varsa. Yoksa boş bırak, ihtiyacı anlatman yeterli.
+  - type: textarea
+    id: simdi
+    attributes:
+      label: Şu an nasıl idare ediyorsun?

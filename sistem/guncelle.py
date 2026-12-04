@@ -149,6 +149,12 @@ def git_var(hedef):
     return shutil.which("git") and (hedef / ".git").exists()
 
 
+def yaz_aynen(yol, metin):
+    """Satir sonlarina dokunmadan yaz. Path.write_text(newline=) Python 3.10+ ister; 3.9 icin open()."""
+    with open(yol, "w", encoding="utf-8", newline="") as f:
+        f.write(metin)
+
+
 def kok_bul(yer):
     """Ikinci beynin koku: yukari cikip sistem/sistem-dosyalari.txt arar (kur.py ile ayni kural)."""
     for d in (yer, *yer.parents):
@@ -388,7 +394,7 @@ def uygula(hedef, kaynak, plan):
         hm = (hedef / "AGENTS.md").read_text(encoding="utf-8")
         km = (kaynak / ISKELET / "AGENTS.md").read_text(encoding="utf-8")
         hb, kb = sistem_bolumu(hm), sistem_bolumu(km)
-        (hedef / "AGENTS.md").write_text(hm[:hb[0]] + km[kb[0]:kb[1]] + hm[hb[1]:], encoding="utf-8", newline="")
+        yaz_aynen(hedef / "AGENTS.md", hm[:hb[0]] + km[kb[0]:kb[1]] + hm[hb[1]:])
     for goreli in plan["iskelet_yeni"]:
         h = hedef / goreli
         h.parent.mkdir(parents=True, exist_ok=True)
@@ -453,8 +459,7 @@ def geri_al(hedef):
         simdi = (hedef / "AGENTS.md").read_text(encoding="utf-8")
         eb, sb = sistem_bolumu(eski), sistem_bolumu(simdi)
         if eb and sb:
-            (hedef / "AGENTS.md").write_text(simdi[:sb[0]] + eski[eb[0]:eb[1]] + simdi[sb[1]:],
-                                             encoding="utf-8", newline="")
+            yaz_aynen(hedef / "AGENTS.md", simdi[:sb[0]] + eski[eb[0]:eb[1]] + simdi[sb[1]:])
     kayit["geri_alindi"] = dt.datetime.now().isoformat(timespec="seconds")
     yol.write_text(json.dumps(kayit, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Geri alındı: {kayit['yeni']} -> {kayit['eski']}")

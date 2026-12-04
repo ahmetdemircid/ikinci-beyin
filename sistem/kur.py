@@ -250,8 +250,8 @@ def skill_kopyala(kontrol, sistemi_yenile):
 
 
 def denetim(py):
-    if sys.version_info < (3, 8):
-        yaz_rapor("uyari", f"Python {sys.version.split()[0]} eski. 3.8 ve üstü gerekiyor.")
+    if sys.version_info < (3, 9):
+        yaz_rapor("uyari", f"Python {sys.version.split()[0]} eski. 3.9 ve üstü gerekiyor.")
     if not py:
         yaz_rapor("uyari", "Kanca için Python komutu bulunamadı (python / py / python3). "
                            "Python'u kurarken 'Add python.exe to PATH' kutusunu işaretle, sonra bu betiği yeniden çalıştır.")

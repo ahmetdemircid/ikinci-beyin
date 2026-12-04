@@ -63,6 +63,13 @@ Komut ezberlemen gerekmez, normal konuş:
 | "Bugünlük bu kadar" | Projelerin durumunu günceller, bu bilgisayarda bir geri dönüş noktası (Git kaydı) alır |
 | "Klasörü kontrol et" (haftada bir) | Dağılan yerleri bulur, onay vermeden düzeltmez |
 | "Sistemi güncelle" | Yeni sürümü çeker. Senin bilgilerine, projelerine, kararlarına dokunmaz |
+| "Hata bildir" | Sistemde bir şey çalışmadıysa bildirimi senin yerine hazırlar, kişisel bilgileri temizler, sana gösterir; onaylarsan gönderir |
+
+## Hata ve öneri
+
+Bir şey çalışmıyorsa ikinci beyin klasöründe Claude'a **"hata bildir"** yaz. Fikrin ya da
+eksik bulduğun bir şey varsa [öneri bırak](https://github.com/ahmetdemircid/ikinci-beyin/issues/new?template=oneri.yml).
+Her sürümde ne değiştiği [SURUMLER.md](SURUMLER.md) dosyasında.
 
 ## Bilgilerin değişince
 

@@ -189,5 +189,6 @@ adımları uygula.
 | `/saglik-kontrolu` | Haftada bir ya da "klasörü kontrol et" denince. Haritada olmayan klasör, eskimiş DEVAM, kırık atıf. Önce raporlar, onaysız düzeltmez |
 | `/kurulum` | Bilgiler değişince: `/kurulum guncelle` |
 | `/beceri-ogren` | "Bunu kalıcı yap" denince ya da öneriye evet denince. Beğenilen işi skill'e çevirir, yeni oturumda dener |
+| `/hata-bildir` | "Hata bildir" denince. İkinci beyin sisteminde çalışmayan bir şeyi kişisel bilgilerden temizleyip, onay alarak bildirir |
 | `/sistemi-guncelle` | "Sistemi güncelle" denince. Sistem skill'lerini ve bu dosyanın işaretli bölümünü yeni sürüme çeker, kişisel dosyalara dokunmaz |
 <!-- sistem:bitir -->

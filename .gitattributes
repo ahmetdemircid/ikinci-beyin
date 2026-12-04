@@ -2,3 +2,5 @@
 * text=auto eol=lf
 # Gelistirici testleri kullaniciya giden surum paketine girmez.
 testler/ export-ignore
+.github/ export-ignore
+CONTRIBUTING.md export-ignore
