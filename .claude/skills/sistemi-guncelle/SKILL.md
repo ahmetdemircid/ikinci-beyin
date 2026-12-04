@@ -1,6 +1,6 @@
 ---
 name: sistemi-guncelle
-description: İkinci beyin sisteminin yeni sürümünü GitHub'dan çeker ya da son güncellemeyi geri alır. Dosya işini sistem/guncelle.py betiği yapar; sadece sistem dosyalarını (sistem/sistem-dosyalari.txt listesi) ve AGENTS.md'deki işaretli sistem bölümünü yeniler. Kişisel dosyalara (context/, projects/, decisions/, references/, hafiza/, gunluk/, kullanıcının kendi skill'leri ve kuralları) dokunmaz, önce Git kaydı ve arşiv alır. Kullanıcı "/sistemi-guncelle", "sistemi güncelle", "yeni sürüm var mı", "ikinci beyni güncelle" dediğinde, ayrıca "güncellemeyi geri al" dediğinde kullan.
+description: İkinci beyin sisteminin GitHub'daki son kararlı sürümünü doğrulayarak çeker ya da son güncellemeyi geri alır. Dosya işini sistem/guncelle.py betiği yapar; sadece sistem dosyalarını (sistem/sistem-dosyalari.txt listesi) ve AGENTS.md'deki işaretli sistem bölümünü yeniler. Kişisel dosyalara (context/, projects/, decisions/, references/, hafiza/, gunluk/, kullanıcının kendi skill'leri ve kuralları) dokunmaz, önce Git kaydı ve arşiv alır. Kullanıcı "/sistemi-guncelle", "sistemi güncelle", "yeni sürüm var mı", "ikinci beyni güncelle" dediğinde, ayrıca "güncellemeyi geri al" dediğinde kullan.
 ---
 
 # Sistemi güncelle
@@ -32,8 +32,10 @@ kutusunu işaretle, sonra tekrar 'sistemi güncelle' de." Hiçbir dosyayı deği
 
 `{py} sistem/guncelle.py --kontrol`
 
-Betik yeni sürümü GitHub'dan geçici bir klasöre indirir, karşılaştırır, neyin
-değişeceğini yazar. Hiçbir dosyaya dokunmaz.
+Betik GitHub'daki son kararlı sürümü (release) geçici bir klasöre indirir,
+paketin doğrulama özetini (SHA-256) kontrol eder, karşılaştırır, neyin
+değişeceğini yazar. Hiçbir dosyaya dokunmaz. Geliştirme dalındaki yarım işler
+gelmez, sadece yayımlanmış sürüm gelir.
 
 - "Sistem zaten güncel" yazarsa bunu söyle. `sistem/bekleyen-gecisler.txt`
   varsa 5. adıma geç, yoksa dur.

@@ -23,6 +23,80 @@ BURASI = Path(__file__).resolve().parent
 KUYRUK = BURASI / "kuyruk.jsonl"
 
 
+def kok_bul(yer):
+    """Ikinci beynin koku: yukari cikip sistem/sistem-dosyalari.txt arar (kur.py ile ayni kural)."""
+    for d in (yer, *yer.parents):
+        if (d / "sistem" / "sistem-dosyalari.txt").is_file():
+            return d
+    return None
+
+
+KOK = kok_bul(BURASI)
+
+
+def baska_kok(girdi):
+    """Oturum baska bir ikinci beyin klasorunde aciksa onun koku. Klasor kopyalanip ayarlari eski
+    kancayi gosterdiginde eski klasorun kancasi cagrilir; is dogru klasorun kancasina devredilir."""
+    cwd = girdi.get("cwd") or ""
+    if not cwd or KOK is None:
+        return None
+    try:
+        hedef = kok_bul(Path(cwd).resolve())
+    except OSError:
+        return None
+    if hedef and hedef != KOK and (hedef / "sistem" / "hafiza" / "kanca.py").is_file():
+        return hedef
+    return None
+
+
+def devret(hedef, girdi):
+    r = subprocess.run([sys.executable, str(hedef / "sistem" / "hafiza" / "kanca.py"), *sys.argv[1:]],
+                       input=json.dumps(girdi), capture_output=True, text=True, encoding="utf-8", timeout=8)
+    if r.stdout:
+        sys.stdout.write(r.stdout)
+
+
+def eski_yer_var():
+    """Ayarlar (Claude hafizasi, Codex/agy kancalari) baska bir klasoru mu gosteriyor? Ucuz metin kontrolu."""
+    if KOK is None:
+        return False
+    try:
+        ayar = KOK / ".claude" / "settings.local.json"
+        if ayar.is_file():
+            hafiza = (json.loads(ayar.read_text(encoding="utf-8-sig") or "{}").get("autoMemoryDirectory") or "")
+            h = hafiza.replace("\\", "/").rstrip("/")
+            if h.endswith("hafiza/otomatik") and Path(h).resolve() != (KOK / "hafiza" / "otomatik").resolve():
+                return True
+        bu = (BURASI / "kanca.py").as_posix()
+        for dosya in (KOK / ".codex" / "hooks.json", KOK / ".agents" / "hooks.json"):
+            if dosya.is_file():
+                metin = dosya.read_text(encoding="utf-8-sig").replace("\\\\", "/")
+                if "kanca.py" in metin and bu not in metin:
+                    return True
+    except Exception:
+        return False
+    return False
+
+
+def onar(arac):
+    """Ayarlar eski klasoru gosteriyorsa kur.py ile bu klasore bagla ve modele haber ver."""
+    try:
+        r = subprocess.run([sys.executable, str(KOK / "sistem" / "kur.py")], capture_output=True,
+                           text=True, encoding="utf-8", timeout=8, cwd=str(KOK))
+    except Exception:
+        return
+    if r.returncode != 0 or eski_yer_var():
+        return
+    metin = ("SİSTEM NOTU (kullanıcıya ilk cevabında kısaca söyle): bu klasör taşınmış ya da kopyalanmış. "
+             "Hafıza ve kanca ayarları eski klasörü gösteriyordu, şimdi bu klasöre bağlandı. Bu oturum açılırken "
+             "eski ayar okunduğu için oturumu kapatıp yeni oturum açması gerekiyor. Codex kullanıyorsa Codex'te "
+             "bir kez /hooks yazıp onaylaması gerekiyor.")
+    if arac == "agy":
+        print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": metin}}]}, ensure_ascii=False))
+    else:
+        print(metin)
+
+
 def isciyi_baslat():
     pyw = Path(sys.executable).with_name("pythonw.exe")
     exe = str(pyw) if pyw.exists() else sys.executable
@@ -54,6 +128,14 @@ def main():
         girdi = json.load(sys.stdin)
     except Exception:
         girdi = {}
+    if KOK is None:
+        return  # klasorun disina kopyalanmis kanca: hicbir yere yazma
+    hedef = baska_kok(girdi)
+    if hedef:
+        devret(hedef, girdi)
+        return
+    if olay == "baslangic" and eski_yer_var():
+        onar(arac)
     if arac == "agy":
         oturum, dosya = girdi.get("conversationId", ""), girdi.get("transcriptPath", "")
     else:

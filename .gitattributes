@@ -1,2 +1,4 @@
 # Satir sonlarini her yerde ayni tutar, Windows'taki CRLF uyarilarini onler.
 * text=auto eol=lf
+# Gelistirici testleri kullaniciya giden surum paketine girmez.
+testler/ export-ignore

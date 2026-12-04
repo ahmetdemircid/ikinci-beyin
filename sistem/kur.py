@@ -21,7 +21,20 @@ import subprocess
 import sys
 from pathlib import Path
 
-KOK = Path(__file__).resolve().parent.parent
+def kok_bul(yer):
+    """Ikinci beynin kokunu yukari cikarak bulur: isaret sistem/sistem-dosyalari.txt.
+    Sabit yol ya da klasor sayma yok; klasor nereye tasinirsa tasinsin dogru koku bulur."""
+    for d in (yer, *yer.parents):
+        if (d / "sistem" / "sistem-dosyalari.txt").is_file():
+            return d
+    return None
+
+
+KOK = kok_bul(Path(__file__).resolve().parent)
+if KOK is None:
+    print("HATA: ikinci beyin klasörü bulunamadı (sistem/sistem-dosyalari.txt yok). "
+          "Bu betik klasörün dışına kopyalanmış olabilir; hiçbir dosya değişmedi.")
+    sys.exit(2)
 KANCA = KOK / "sistem" / "hafiza" / "kanca.py"
 DURUM = KOK / "sistem" / "hafiza" / "durum.json"
 def _sistem_skilleri():
@@ -38,6 +51,7 @@ ATLA = shutil.ignore_patterns("__pycache__", "node_modules", ".venv", "venv", ".
 WIN = os.name == "nt"
 
 rapor = []   # (durum, metin)  durum: "tamam" | "eklendi" | "uyari"
+TASINDI = False  # eski klasoru gosteren ayar bulundu ve duzeltildi
 
 
 def yaz_rapor(durum, metin):
@@ -81,11 +95,23 @@ def bizim_mi(girdi):
     return "kanca.py" in json.dumps(girdi, ensure_ascii=False)
 
 
+def bu_klasorun_mu(girdi):
+    """Bizim kanca bu klasordeki kanca.py'yi mi cagiriyor? Klasor tasininca eski yol kalir."""
+    metin = json.dumps(girdi, ensure_ascii=False).replace("\\\\", "/")
+    return KANCA.as_posix() in metin or "$CLAUDE_PROJECT_DIR/sistem/hafiza/kanca.py" in metin
+
+
 def olay_ekle(kancalar, olay, komut_girdisi):
-    """Claude ve Codex bicimi: {"Olay": [{"hooks": [{type, command}]}]}. Bizimki varsa dokunma."""
+    """Claude ve Codex bicimi: {"Olay": [{"hooks": [{type, command}]}]}.
+    Bizimki bu klasoru gosteriyorsa dokunma; eski bir klasoru gosteriyorsa (tasinmis) yenisiyle degistir."""
     liste = kancalar.setdefault(olay, [])
-    if any(bizim_mi(g) for g in liste):
+    bizimkiler = [g for g in liste if bizim_mi(g)]
+    if any(bu_klasorun_mu(g) for g in bizimkiler):
         return False
+    if bizimkiler:
+        liste[:] = [g for g in liste if not bizim_mi(g)]
+        global TASINDI
+        TASINDI = True
     liste.append({"hooks": [komut_girdisi]})
     return True
 
@@ -129,7 +155,15 @@ def claude_ayari(py, kontrol):
         degisti = True
         yaz_rapor("eklendi", "Claude'un hafızası bu klasöre bağlandı (hafiza/otomatik)")
     elif Path(mevcut.replace("~", str(Path.home()), 1)).resolve() != Path(hafiza).resolve():
-        yaz_rapor("uyari", f"Claude'un hafızası başka bir yere ayarlı ({mevcut}). Dokunmadım.")
+        if mevcut.replace("\\", "/").rstrip("/").endswith("hafiza/otomatik"):
+            # Bizim kurdugumuz bicim ama eski klasoru gosteriyor: klasor tasinmis ya da kopyalanmis.
+            veri["autoMemoryDirectory"] = hafiza
+            degisti = True
+            global TASINDI
+            TASINDI = True
+            yaz_rapor("eklendi", f"Klasör taşınmış: Claude'un hafızası yeni yere bağlandı ({hafiza})")
+        else:
+            yaz_rapor("uyari", f"Claude'un hafızası başka bir yere ayarlı ({mevcut}). Dokunmadım.")
     kancalar = veri.setdefault("hooks", {})
     for olay, arg in (("SessionStart", "baslangic"), ("SessionEnd", "bitis")):
         komut = {"type": "command", "command": f'{py} "$CLAUDE_PROJECT_DIR/sistem/hafiza/kanca.py" {arg}',
@@ -175,8 +209,16 @@ def agy_ayari(py, kontrol):
                            "klasörü boşluksuz bir yola taşıyıp bu betiği yeniden çalıştır")
     eklendi = False
     for ad, olay, arg in (("hafiza-baslangic", "SessionStart", "baslangic"), ("hafiza-stop", "Stop", "stop")):
-        if ad in veri or any(bizim_mi(v) and olay in v for v in veri.values() if isinstance(v, dict)):
+        bizimkiler = [k for k, v in veri.items() if isinstance(v, dict) and bizim_mi(v) and olay in v]
+        if any(bu_klasorun_mu(veri[k]) for k in bizimkiler):
             continue
+        if bizimkiler:  # eski klasoru gosteriyor: tasinmis
+            for k in bizimkiler:
+                del veri[k]
+            global TASINDI
+            TASINDI = True
+        elif ad in veri:
+            continue  # ayni adda kullanicinin kendi kancasi: dokunma
         veri[ad] = {olay: [{"type": "command", "command": f"{py} {kanca} {arg} agy", "timeout": 15}]}
         eklendi = True
     if eklendi:
@@ -238,6 +280,9 @@ def main():
     isaret = {"tamam": "[tamam]", "eklendi": "[eklendi]", "uyari": "[UYARI]"}
     for durum, metin in rapor:
         print(f"{isaret[durum]} {metin}")
+    if TASINDI and not kontrol:
+        print("Klasör taşınmış ya da kopyalanmış: ayarlar eski yeri gösteriyordu, bu klasöre bağlandı. "
+              "Codex kullanıyorsan Codex'te bir kez /hooks yazıp onayla.")
     if any(d == "eklendi" for d, _ in rapor) and not kontrol:
         print("Kancalar yeni oturumda devreye girer. Bu oturumu kapatıp yenisini aç.")
 

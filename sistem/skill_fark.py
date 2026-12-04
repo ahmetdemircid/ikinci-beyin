@@ -10,7 +10,15 @@ import os
 import sys
 from pathlib import Path
 
-KASA = Path(__file__).resolve().parent.parent
+def kok_bul(yer):
+    """Ikinci beynin koku: yukari cikip sistem/sistem-dosyalari.txt arar (kur.py ile ayni kural)."""
+    for d in (yer, *yer.parents):
+        if (d / "sistem" / "sistem-dosyalari.txt").is_file():
+            return d
+    return None
+
+
+KASA = kok_bul(Path(__file__).resolve().parent) or Path(__file__).resolve().parent.parent
 ATLA = {"node_modules", "__pycache__", ".venv", "venv", ".git"}  # excalidraw node_modules: 3174 dosya, 55 sn
 ISTISNA = Path(__file__).resolve().parent / "skill-istisna.txt"
 EN_FAZLA = 12  # uyari satirinda gosterilecek en fazla ad

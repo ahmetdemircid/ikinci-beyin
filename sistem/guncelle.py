@@ -19,6 +19,7 @@ Cikis kodu: 0 basarili ya da zaten guncel, 1 hata (hicbir sey degismedi ya da ya
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -26,11 +27,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
 
-ZIP_ADRESI = "https://github.com/ahmetdemircid/ikinci-beyin/archive/refs/heads/master.zip"
+# Guncelleme sadece yayimlanmis KARARLI surumden yapilir (GitHub release), gelistirme dalindan degil.
+# Surumde iki dosya olmali: ikinci-beyin-<surum>.zip ve ikinci-beyin-<surum>.zip.sha256
+SURUM_ADRESI = "https://api.github.com/repos/ahmetdemircid/ikinci-beyin/releases/latest"
 LISTE = "sistem/sistem-dosyalari.txt"
 SURUM = ".claude/skills/sistemi-guncelle/surum.txt"
 GECISLER = ".claude/skills/sistemi-guncelle/gecisler"
@@ -145,6 +149,14 @@ def git_var(hedef):
     return shutil.which("git") and (hedef / ".git").exists()
 
 
+def kok_bul(yer):
+    """Ikinci beynin koku: yukari cikip sistem/sistem-dosyalari.txt arar (kur.py ile ayni kural)."""
+    for d in (yer, *yer.parents):
+        if (d / "sistem" / "sistem-dosyalari.txt").is_file():
+            return d
+    return None
+
+
 # ---------- kaynak ----------
 def kaynak_hazirla(kaynak_arg, gecici):
     if kaynak_arg:
@@ -154,13 +166,44 @@ def kaynak_hazirla(kaynak_arg, gecici):
         if yol.is_file() and yol.suffix == ".zip":
             return zip_ac(yol, gecici)
         raise Hata(f"Kaynak bulunamadı: {kaynak_arg}")
-    zip_yolu = gecici / "yeni.zip"
+    return zip_ac(surum_indir(gecici), gecici)
+
+
+def _al(adres, zaman=60):
+    istek = urllib.request.Request(adres, headers={"User-Agent": "ikinci-beyin-guncelle",
+                                                   "Accept": "application/vnd.github+json"})
+    return urllib.request.urlopen(istek, timeout=zaman)
+
+
+def surum_indir(gecici):
+    """Son kararli surumun paketini indirir ve SHA-256 ozetini dogrular. Dogrulanamazsa hicbir sey yapilmaz."""
     try:
-        with urllib.request.urlopen(ZIP_ADRESI, timeout=60) as r, open(zip_yolu, "wb") as f:
+        with _al(SURUM_ADRESI) as r:
+            bilgi = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise Hata("Henüz yayımlanmış kararlı sürüm yok; güncelleme yapılmadı.")
+        raise Hata(f"Sürüm bilgisi alınamadı (HTTP {e.code}).")
+    except Exception as e:
+        raise Hata(f"Sürüm bilgisi alınamadı ({type(e).__name__}: {e}). İnternet bağlantısını kontrol et.")
+    dosyalar = {a.get("name", ""): a.get("browser_download_url", "") for a in bilgi.get("assets", [])}
+    paket = next((n for n in sorted(dosyalar) if n.endswith(".zip")), None)
+    if not paket or (paket + ".sha256") not in dosyalar:
+        raise Hata(f"Kararlı sürümde ({bilgi.get('tag_name', '?')}) paket ya da doğrulama dosyası eksik; "
+                   "güncelleme yapılmadı.")
+    zip_yolu = gecici / paket
+    try:
+        with _al(dosyalar[paket], 120) as r, open(zip_yolu, "wb") as f:
             shutil.copyfileobj(r, f)
+        with _al(dosyalar[paket + ".sha256"]) as r:
+            beklenen = r.read().decode("utf-8").split()[0].strip().lower()
     except Exception as e:
         raise Hata(f"Yeni sürüm indirilemedi ({type(e).__name__}: {e}). İnternet bağlantısını kontrol et.")
-    return zip_ac(zip_yolu, gecici)
+    ozet = hashlib.sha256(zip_yolu.read_bytes()).hexdigest()
+    if ozet != beklenen:
+        raise Hata("İndirilen paket doğrulanamadı (SHA-256 tutmuyor): bozuk ya da eksik inmiş. "
+                   "Hiçbir şey değişmedi; biraz sonra tekrar dene.")
+    return zip_yolu
 
 
 def zip_ac(zip_yolu, gecici):
@@ -432,7 +475,14 @@ def main():
     p.add_argument("--kaynak")
     p.add_argument("--hedef")
     a = p.parse_args()
-    hedef = Path(a.hedef).resolve() if a.hedef else Path(__file__).resolve().parent.parent
+    if a.hedef:
+        hedef = Path(a.hedef).resolve()
+    else:
+        hedef = kok_bul(Path(__file__).resolve().parent)
+        if hedef is None:
+            print("HATA: ikinci beyin klasörü bulunamadı (sistem/sistem-dosyalari.txt yok). "
+                  "Betik klasörün dışına kopyalanmış olabilir; hiçbir dosya değişmedi.")
+            return 2
     if not (hedef / ".claude").is_dir():
         print(f"HATA: {hedef} bir ikinci beyin klasörüne benzemiyor (.claude yok).")
         return 2

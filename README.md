@@ -79,24 +79,27 @@ asistanı için yazıldı. Dosyaları indirmeden önce oku, adımları sırayla 
 Kullanıcının açık olduğu klasör, ikinci beynin kendisi olacak. Dosyalar bu
 klasörün **köküne** gelmeli, alt klasöre değil. Önce klasörde ne olduğuna bak.
 
-- **Klasör boşsa:**
-  `git clone https://github.com/ahmetdemircid/ikinci-beyin .`
-- **Klasörde yalnızca editörün oluşturduğu şeyler varsa** (`.claude/`, `.vscode/`):
-  `git clone ... .` boş olmayan klasörde çalışmaz. Şunu kullan:
-  `git init`, `git remote add origin https://github.com/ahmetdemircid/ikinci-beyin`,
-  `git pull origin master`.
-- **Klasörde kullanıcının kendi dosyaları varsa:** hiçbir dosyanın üstüne yazma.
-  Repoyu klasör dışında geçici bir yere klonla. `.git` hariç repodaki her şeyi
-  aynı yoluyla buraya kopyala: `.claude/skills/`, `sistem/` (günlüğü yazan kod,
-  kurulumun sonunda çalıştırılır; Codex ve agy kopyası `.agents/skills/` da bu
-  koddan kurulur), `.gitattributes`, `.gitignore`, `README.md`. Klasörde aynı
-  adla zaten bir dosya varsa onu kopyalama, kullanıcınınki kalır (`.gitignore`
-  satırlarını kurulum kendisi ekler). Kopyaladıktan sonra `sistem/kur.py` ve
-  `.claude/skills/kurulum/SKILL.md` gerçekten klasörde mi bak; yoksa kopyalama
-  eksik kalmıştır, tekrarla. Sonra geçici kopyayı kaldır.
-- **Git kurulu değilse:**
-  `https://github.com/ahmetdemircid/ikinci-beyin/archive/refs/heads/master.zip`
-  dosyasını indir, içindeki `ikinci-beyin-master/` klasörünün içeriğini köke aç.
+Dosyaları her zaman **son kararlı sürümden** al. Repoyu klonlama, geliştirme
+dalını (`master`) indirme: orada yarım iş olabilir. Bu adım Git gerektirmez.
+
+1. `https://api.github.com/repos/ahmetdemircid/ikinci-beyin/releases/latest`
+   adresini oku. `assets` içinde iki dosya var: `ikinci-beyin-<sürüm>.zip` ve
+   `ikinci-beyin-<sürüm>.zip.sha256`.
+2. İkisini bu klasörün **dışında** geçici bir yere indir. Zip'in SHA-256 özetini
+   hesapla (Windows: `certutil -hashfile <zip> SHA256`, Mac/Linux:
+   `shasum -a 256 <zip>`) ve `.sha256` dosyasındaki değerle karşılaştır (büyük/küçük
+   harf fark etmez). Tutmazsa bir kez daha indir; yine tutmazsa kullanıcıya
+   "indirilen paket bozuk, biraz sonra tekrar deneyelim" de ve dur.
+3. Zip'i geçici yerde aç. İçinde tek klasör var (`ikinci-beyin/`).
+4. O klasördeki her şeyi aynı yoluyla bu klasörün köküne kopyala: `.claude/skills/`,
+   `sistem/` (günlüğü yazan kod, kurulumun sonunda çalıştırılır; Codex ve agy
+   kopyası `.agents/skills/` da bu koddan kurulur), `.gitattributes`, `.gitignore`,
+   `README.md`. **Hiçbir dosyanın üstüne yazma:** klasörde aynı adla zaten bir dosya
+   varsa onu kopyalama, kullanıcınınki kalır (`.gitignore` satırlarını kurulum
+   kendisi ekler). Klasör boşsa ya da sadece editörün dosyaları (`.claude/`,
+   `.vscode/`) varsa da aynı kural geçerli.
+5. `sistem/kur.py` ve `.claude/skills/kurulum/SKILL.md` gerçekten klasörde mi bak;
+   yoksa kopyalama eksik kalmıştır, tekrarla. Sonra geçici dosyaları kaldır.
 
 ### 2. Kullanıcıya teknik ayrıntı gösterme
 

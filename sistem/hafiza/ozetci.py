@@ -20,12 +20,25 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 
 BURASI = Path(__file__).resolve().parent
-KASA = BURASI.parent.parent
+
+
+def kok_bul(yer):
+    """Ikinci beynin koku: yukari cikip sistem/sistem-dosyalari.txt arar (kur.py ile ayni kural)."""
+    for d in (yer, *yer.parents):
+        if (d / "sistem" / "sistem-dosyalari.txt").is_file():
+            return d
+    return None
+
+
+KASA = kok_bul(BURASI)
+if KASA is None:
+    sys.exit(0)  # klasorun disina kopyalanmis: hicbir yere yazma
 GUNLUK = KASA / "gunluk"
 ADAYLAR = KASA / "references" / "kural-adaylari.md"
 DURUM = BURASI / "durum.json"
