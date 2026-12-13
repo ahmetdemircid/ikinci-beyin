@@ -45,7 +45,8 @@ BASLA, BITIR = "<!-- sistem:basla -->", "<!-- sistem:bitir -->"
 ISKELETTEN_EKLENMEZ = ("hafiza/",)          # hafiza klasorunu kur.py ve gecis notlari kurar
 GITIGNORE = ["CLAUDE.local.md", ".claude/settings.local.json", ".env", ".codex/hooks.json",
              ".agents/hooks.json", "sistem/hafiza/durum.json", "sistem/hafiza/kuyruk*.jsonl",
-             "sistem/hafiza/kayit.log", "sistem/hafiza/parca-ozetleri/", "sistem/hafiza/.kilit", "__pycache__/"]
+             "sistem/hafiza/kayit.log", "sistem/hafiza/parca-ozetleri/", "sistem/hafiza/.kilit",
+             "sistem/hafiza/ozetci-uyari.txt", "__pycache__/"]
 GIZLI = [".claude/settings.local.json", ".env", ".codex/hooks.json", ".agents/hooks.json"]
 ATLA = shutil.ignore_patterns("__pycache__", "*.pyc")
 
