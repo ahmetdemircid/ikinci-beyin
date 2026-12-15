@@ -8,4 +8,5 @@ sistem/hafiza/kuyruk*.jsonl
 sistem/hafiza/kayit.log
 sistem/hafiza/parca-ozetleri/
 sistem/hafiza/.kilit
+sistem/hafiza/ozetci-uyari.txt
 __pycache__/

@@ -36,6 +36,7 @@ insanlar hem de yapay zeka ajanlarıyla çalışanlar için.
 
 ```
 python testler/tasima_ve_guncelleme_testi.py
+python testler/ozetci_arac_testi.py
 ```
 
 Kullanıcının klasörüne dokunmaz, her şeyi geçici bir klasörde kurar. Model çağrısı yapmaz.

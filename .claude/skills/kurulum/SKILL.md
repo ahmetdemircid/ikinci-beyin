@@ -238,6 +238,7 @@ Betik hata verirse çıktıyı göster, kurulumu durdurma, kapanışta eksik ola
   `CLAUDE.local.md`, `.claude/settings.local.json`, `.env`, `.codex/hooks.json`,
   `.agents/hooks.json`, `sistem/hafiza/durum.json`, `sistem/hafiza/kuyruk*.jsonl`,
   `sistem/hafiza/kayit.log`, `sistem/hafiza/parca-ozetleri/`, `sistem/hafiza/.kilit`,
+  `sistem/hafiza/ozetci-uyari.txt`,
   `__pycache__/`. İlk üçü kişisel ayar ve şifre dosyaları; kanca dosyalarında
   bu bilgisayarın klasör yolu var; `sistem/hafiza/` altındakiler özetçinin
   çalışma dosyaları.

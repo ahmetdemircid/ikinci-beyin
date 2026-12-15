@@ -3,6 +3,14 @@
 Her sürümde ne değişti. En yeni en üstte. Güncellemek için ikinci beyin klasöründe
 Claude'a "sistemi güncelle" yaz.
 
+## 2026-12-13.1
+
+- **Günlük artık sadece Claude'a bağlı değil.** Oturum özetlerini sırayla Claude Code,
+  Antigravity (agy) ya da Codex yazar: hangisi kuruluysa ve çalışıyorsa. Sadece Codex ya da
+  sadece Antigravity kullanıyorsan da günlüğün yazılır.
+- Üçünden hiçbiriyle özet yazılamazsa (kurulu değil, hesap kapalı) bir sonraki oturum açılışında
+  sana söylenir. Oturumlar kaybolmaz, araç çalışınca yazılır.
+
 ## 2026-12-04.2
 
 - **Hata bildirme:** Claude'a "hata bildir" yazman yeterli. Sürümü, işletim sistemini

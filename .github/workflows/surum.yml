@@ -44,6 +44,9 @@ jobs:
       - env:
           PYTHONIOENCODING: utf-8
         run: python testler/tasima_ve_guncelleme_testi.py
+      - env:
+          PYTHONIOENCODING: utf-8
+        run: python testler/ozetci_arac_testi.py
 
   yayimla:
     needs: [dogrula, test]
