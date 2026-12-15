@@ -291,10 +291,11 @@ Kullanıcıya sırayla şunları göster:
 
 4. Bundan sonra nasıl kullanılır, dört satırla (komut ezberlemek gerekmez):
    - Oturuma "nerede kalmıştık" ya da "bugün ne yapıyoruz" diye başla.
-   - Çalışırken projenin durumunu ben tutarım. Oturumu kapatınca o oturumda
-     ne yapıldığı günlüğe kendiliğinden yazılır; sonra "en son ne yaptık" diye
-     sorabilirsin. İstersen kapatmadan önce "bugünlük bu kadar" de.
-   - Bir işi ikinci kez yaptığımızda onu kalıcı hale getirmeyi öneririm;
+   - Oturumu kapatınca o oturumda ne yapıldığı günlüğe kendiliğinden yazılır;
+     sonra "en son ne yaptık" diye sorabilirsin. Projenin durumunu ya da bir
+     kararı kaydetmemi istersen "DEVAM'a yaz" ya da "kaydet" de; günün sonunda
+     "bugünlük bu kadar" demen de yeter.
+   - Beğendiğin bir iş için "bunu kalıcı yap" dersen skill'e çeviririm;
      sonra tek cümleyle yaparım.
    - Haftada bir "klasörü kontrol et" de.
 5. Git kuruluysa ve henüz commit yoksa (`git log` hata veriyorsa) mesajı bu

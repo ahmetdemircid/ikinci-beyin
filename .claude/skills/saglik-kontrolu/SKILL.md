@@ -33,8 +33,10 @@ Bitenler tablosunda) adı geçmeyen klasör yetimdir.
 dosyalarından en az biri olmalı.
 
 ### K4. Eskimiş proje
-`projects/index.md`'de durumu "aktif" olan ama `DEVAM.md`'sindeki "Son
-güncelleme" tarihi bugünden 14 günden eski olan proje.
+`projects/index.md`'de durumu "aktif" olan ama 14 günden uzun süredir
+dokunulmamış proje. Tarih olarak `DEVAM.md`'nin "Şu an" bölümündeki
+`**Güncellendi:**` satırını al; o satır yoksa (eski biçim) `projects/index.md`
+satırındaki "Son dokunuş" sütununu. İkisi de yoksa "tarih yok" diye raporla.
 
 ### K5. Kırık atıf
 Şu dosyalarda geçen dosya yollarını tara: `AGENTS.md`, `CLAUDE.md` (`@`

@@ -53,12 +53,12 @@ Komut ezberlemen gerekmez, normal konuş:
 | Ne dersin | Ne olur |
 |---|---|
 | "Nerede kalmıştık?", "Bugün ne yapıyoruz?" | Yaklaşan tarihleri, projelerin sıradaki adımını ve tek bir "sıradaki iş" önerisini söyler |
-| Normal çalışırsın | Proje ilerleyince, karar alınınca Claude o anda ilgili dosyaya yazar. Oturumu kapatınca ne yapıldığı günlüğe kendiliğinden yazılır |
+| Normal çalışırsın | Oturumu kapatınca ne yapıldığı günlüğe kendiliğinden yazılır. Proje durumu, karar ve ret sen istediğinde yazılır: "DEVAM'a yaz", "kaydet", "karar günlüğüne yaz" ya da "bugünlük bu kadar" |
 | "DEVAM'a yaz" (aynı işe yeni oturumda devam edeceksen, geçmeden önce) | Projenin nerede kaldığını o anda yazar. Yeni oturumda "nerede kalmıştık" dediğinde oradan devam eder. Günlük oturum kapanınca ya da sonraki açılışlarda yazıldığı için birkaç dakika önce bıraktığın oturum henüz günlükte olmayabilir |
 | "En son ne yaptık?", "Dün ne yaptık?" | Günlükten cevap verir |
 | "Bundan sonra hep şöyle yap" | Kalıcı kural olarak hafızaya yazılır. Konuşmada geçen kural adaylarını ertesi gün "onaylıyor musun" diye sorar, onaysız uygulamaz |
-| Bir işi ikinci kez yaptırırsın | Claude "kalıcı hale getireyim mi?" diye bir kez sorar. Evet dersen işi skill'e çevirir, yeni bir oturumda dener, bundan sonra tek cümleyle yapar. İstersen sen de "bunu kalıcı yap" diyebilirsin |
-| Bir fikri reddedersin | Gerekçesiyle kaydedilir, bir daha önerilmez |
+| "Bunu kalıcı yap" | Beğendiğin işi skill'e çevirir, yeni bir oturumda dener, bundan sonra tek cümleyle yapar |
+| Bir fikri reddedip "kaydet" dersin | Gerekçesiyle kaydedilir, bir daha önerilmez |
 | "Not al: ..." | Gelen kutusuna düşer, sonra birlikte ilgili yere dağıtılır |
 | "Bugünlük bu kadar" | Projelerin durumunu günceller, bu bilgisayarda bir geri dönüş noktası (Git kaydı) alır |
 | "Klasörü kontrol et" (haftada bir) | Dağılan yerleri bulur, onay vermeden düzeltmez |

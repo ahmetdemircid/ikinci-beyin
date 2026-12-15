@@ -3,6 +3,20 @@
 Her sürümde ne değişti. En yeni en üstte. Güncellemek için ikinci beyin klasöründe
 Claude'a "sistemi güncelle" yaz.
 
+## 2026-12-16.1
+
+- **Daha kısa kural dosyası.** AGENTS.md'nin sistem bölümü sadeleşti. Claude artık her
+  değişikliği kendiliğinden kaydetmeye çalışmıyor: proje durumu, karar ve ret sen
+  istediğinde yazılır ("DEVAM'a yaz", "kaydet", "karar günlüğüne yaz" ya da "bugünlük
+  bu kadar"). Ne yapıldığı yine oturum kapanınca günlüğe kendiliğinden yazılır.
+- "Bir işi ikinci kez yapınca kalıcı yapayım mı?" sorusu kalktı. Kalıcı yapmak için
+  "bunu kalıcı yap" demen yeterli.
+- **Haftalık gönderim:** AGENTS.md'deki kendi kurallarına "her pazar push" gibi bir
+  gönderim kuralı yazdıysan "bugünlük bu kadar" o gün kayıttan sonra GitHub'a da gönderir.
+  Kural yoksa eskisi gibi gönderim yapılmaz.
+- Haftalık bakım (`klasörü kontrol et`) uzun süredir dokunulmamış projeleri artık doğru
+  tarihten bulur; önceden hiçbirini bulamıyordu.
+
 ## 2026-12-04.2
 
 - **Hata bildirme:** Claude'a "hata bildir" yazman yeterli. Sürümü, işletim sistemini

@@ -72,53 +72,28 @@ Dışarıya metin yazarken (paylaşım, mesaj, e-posta) önce
   aday onaysız uygulanmaz. Kullanıcı onaylarsa hafızaya yaz ve satırı
   `(durum: onaylandı)` yap; reddederse `(durum: reddedildi)`.
 
-## Kayıt: anında yaz, oturum sonunu bekleme
+## Kayıt: kullanıcı istediğinde
 
-Kullanıcı komut yazmak ya da "kaydet" demek zorunda değil. Kaydı sen
-tutarsın, değişiklik olduğu anda:
+Kaydı kullanıcı tetikler: "DEVAM'a yaz", "kaydet", "karar günlüğüne yaz",
+"not al" ya da `/gunu-kapat`. Bunun dışında kayıt tutmak senden beklenmiyor;
+oturum günlüğü zaten arka planda kendiliğinden yazılıyor.
 
-- **Bir projede iş ilerleyince** ya da kullanıcı onay/ret verince o projenin
-  `DEVAM.md`'sini hemen güncelle (biçim `references/sablonlar/DEVAM.md`):
-  "Şu an" bölümü ve durum tablosu. Üzerine yaz, alta blok ekleme. Ne
-  yapıldığını yazma, o günlüğün işi. Senin önerin karar değildir: tabloda
-  "(öneri)" diye durur, kullanıcı onaylarsa "Kararlar"a geçer. Eskiyen kısım
-  aynı klasördeki `GECMIS.md`'nin en üstüne taşınır.
-- **Karar çıkmasa da** bir projede seçenekler konuşulup kullanıcının cevabı
-  beklenince "Şu an" bölümüne nerede kalındığını yaz ("niş seçimi: 3 seçenek
-  konuşuldu, karar bekliyor"). Kullanıcı yeni oturumda "nerede kalmıştık"
-  dediğinde cevap buradan gelir. Kullanıcı "DEVAM'a yaz" derse aynısını hemen yap.
-- **DEVAM'ı yazarken:** yazmadan hemen önce dosyayı yeniden oku, dosyayı
-  baştan yazma, sadece değişen satırları düzenle. Aynı projede başka bir
-  oturum da çalışıyor olabilir; onun yazdığı satırları silme. Düzenleme
-  tutmazsa dosya arada değişmiştir: yeniden oku, iki bilgiyi birleştir.
-- **Yeni bir proje konuşulunca** `projects/{ad}/DEVAM.md` oluştur (şablon:
-  `references/sablonlar/DEVAM.md`) ve `projects/index.md`'ye bir satır ekle.
-  Giriş dosyası olmayan klasör kaybolur.
-- **Kullanıcı bir karar verip gerekçesini söyleyince** hemen
-  `decisions/log.md`'ye yaz. Kararı ya da gerekçeyi sen çıkarıyorsan önce sor.
-  Birden fazla seçenek varken kısa bir "evet", "tamam", "başlayalım" karar
-  sayılmaz; hangi seçenek olduğunu sor, sorana kadar hiçbir yere karar yazma.
-- **Öncelik ya da tarih değişince** `context/current-priorities.md`'yi güncelle.
-- **Anlamlı bir iş bitince** Git kaydı al: `git add -A` ve kısa bir
-  `git commit`. `git push` yapma, kayıt bu bilgisayarda kalır. Git'te ad ve
-  e-posta yoksa sadece bu klasör için tanımla (`--global` kullanma).
+İstendiğinde nereye yazılır:
 
-- **Kullanıcı için bir iş tamamlayınca** (metin yazmak, rapor hazırlamak,
-  veri düzenlemek gibi bir çıktı) `references/is-gunlugu.md` dosyasına tek
-  satır ekle: `| {tarih} | {işin kısa ve hep aynı adı} | {bir cümle} | |`.
-  Aynı türden işe her seferinde aynı adı ver ("linkedin postu", "haftalık
-  rapor"), yoksa tekrar fark edilmez.
-- **Kullanıcı bir fikri, örneği, ismi ya da yaklaşımı reddedince** hemen
-  `decisions/reddedilenler.md` dosyasına ekle:
-  `[YYYY-AA-GG] REDDEDİLDİ: ... | NEDEN: ... | KAPSAM: {hangi proje ya da iş}`.
-  Nedeni kullanıcının sözleriyle yaz; söylemediyse "neden belirtilmedi" yaz,
-  uydurma.
-- **Kullanıcı "not al", "aklımda olsun", "bunu bir kenara yaz" deyince**
-  `references/gelen-kutusu.md` dosyasının en altına tarihli tek satır ekle.
-  Hangi projeye ait olduğunu o an sorma; notlar sonra birlikte dağıtılır.
+| Ne | Nereye |
+|---|---|
+| Projenin şu anki durumu | o projenin `DEVAM.md`'si (biçim `references/sablonlar/DEVAM.md`) |
+| Yeni proje | `projects/{ad}/DEVAM.md` + `projects/index.md`'ye bir satır (giriş dosyası olmayan klasör bulunmaz) |
+| Karar ve gerekçesi | `decisions/log.md` (biçim aşağıda) |
+| Reddedilen fikir | `decisions/reddedilenler.md`: `[YYYY-AA-GG] REDDEDİLDİ: ... \| NEDEN: ... \| KAPSAM: ...` |
+| "Not al", "aklımda olsun" | `references/gelen-kutusu.md` en altına tarihli tek satır |
+| Öncelik ya da tarih değişikliği | `context/current-priorities.md` |
+| Git kaydı | `git add -A` + kısa `git commit` (`/gunu-kapat`'ta ya da istenince) |
 
-Dosya yoksa başlığıyla oluştur. Ne yazdığını tek satırla söyle ("DEVAM.md'ye
-işledim"), dosyayı sohbete dökme.
+DEVAM yazılırken bilinmesi gereken: aynı projede başka bir oturum da
+çalışıyor olabilir. Yazmadan hemen önce dosyayı yeniden okumak ve sadece
+değişen satırları düzenlemek, onun yazdıklarını korur. Karar ve gerekçe
+kullanıcının kendi sözleriyle yazılır; senin önerin karar değildir.
 
 ## Öneri vermeden önce
 
@@ -156,16 +131,6 @@ Klasörü baştan sona tarama. Sırayla şunlara bak:
   Gerekçeyi kullanıcının sözleriyle yaz, kendi yorumunu ekleme.
 - **Biten proje arşive iner.** Klasörü `archives/{ad}-{YYYYAAGG}/` altına taşı,
   `projects/index.md`'de satırı "Bitenler" tablosuna indir ve yeni yerini yaz.
-- **Aynı düzeltme ikinci kez gelirse kural yap.** Kullanıcı seni aynı konuda iki
-  kez düzeltirse `hafiza/otomatik/` altına kalıcı bir kural yazmayı öner.
-- **Aynı iş ikinci kez gelince kalıcı hale getirmeyi öner, her işte değil.**
-  Bir iş bitip kullanıcı çıktıyı beğendiğinde `references/is-gunlugu.md`'ye
-  bak. Aynı ya da benzer iş daha önce en az bir kez yapılmışsa ve skill'i
-  yoksa bir kez sor: "Bunu ikinci kez yapıyoruz. İstersen kalıcı hale
-  getireyim, bir dahakine tek cümleyle aynı şekilde yaparım." Evet derse
-  `/beceri-ogren`'i çalıştır. Hayır derse o işin satırına `sorma` yaz ve o
-  iş için bir daha sorma. İlk kez yapılan işte sorma, iş bitmeden sorma,
-  kullanıcı beğenmediyse sorma. Sormadığın durumda bu kuraldan hiç bahsetme.
 - **Bağlamı güncel ve kısa tut.** Çeyrek dönünce `context/goals.md` güncellenir.
   `context/` dosyaları her oturumda yüklenir, her satırı her mesajda token
   harcar: eskiyen kısmı orada biriktirme, `archives/` altındaki geçmiş
@@ -188,7 +153,7 @@ adımları uygula.
 | `/gunu-kapat` | "Bugünlük bu kadar", "kapatıyorum" denince. Çalışılan projelerin DEVAM'ının "Şu an" bölümünü günceller, Git kaydı alır. Günlüğü yazmaz (arka planda yazılır). Zorunlu değil |
 | `/saglik-kontrolu` | Haftada bir ya da "klasörü kontrol et" denince. Haritada olmayan klasör, eskimiş DEVAM, kırık atıf. Önce raporlar, onaysız düzeltmez |
 | `/kurulum` | Bilgiler değişince: `/kurulum guncelle` |
-| `/beceri-ogren` | "Bunu kalıcı yap" denince ya da öneriye evet denince. Beğenilen işi skill'e çevirir, yeni oturumda dener |
+| `/beceri-ogren` | "Bunu kalıcı yap" denince. Beğenilen işi skill'e çevirir, yeni oturumda dener |
 | `/hata-bildir` | "Hata bildir" denince. İkinci beyin sisteminde çalışmayan bir şeyi kişisel bilgilerden temizleyip, onay alarak bildirir |
 | `/sistemi-guncelle` | "Sistemi güncelle" denince. Sistem skill'lerini ve bu dosyanın işaretli bölümünü yeni sürüme çeker, kişisel dosyalara dokunmaz |
 <!-- sistem:bitir -->
