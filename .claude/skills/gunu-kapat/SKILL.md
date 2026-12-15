@@ -12,8 +12,10 @@ oturum bu konuşmayı göremez; DEVAM.md'yi ve günlüğü görür.
 - **Ne yapıldı** kaydını oturum kapanınca arka plandaki özetçi `gunluk/`'e
   yazar. Sen günlüğe yazma, DEVAM'a da "ne yapıldı" yazma.
 - **Şu anki durum ve sıradaki adım** senin işin: DEVAM.md.
-- Karar, ret ve not zaten çalışırken anında yazılıyor (AGENTS.md "Kayıt").
-  Burada sadece eksik kalan varsa tamamla, zaten yazılmışı tekrar yazma.
+- Karar, ret ve not sadece istendiğinde yazılıyor (AGENTS.md "Kayıt").
+  Bu oturumda kullanıcının açıkça verdiği bir karar, reddettiği bir fikir ya da
+  "not al" dediği bir şey henüz yazılmadıysa burada yaz; zaten yazılmışı
+  tekrar yazma.
 
 Her şey zaten günceliyse bunu söyle ve sadece Git kaydını al.
 
@@ -64,7 +66,11 @@ Git varsa:
 3. Commit Git'te ad/e-posta olmadığı için reddedilirse sormadan `/kurulum`
    skill'indeki gibi sadece bu klasör için tanımla ve tekrar dene.
 
-`git push` yapma. Kayıt bu bilgisayarda kalır.
+Gönderim (`git push`) varsayılan olarak yapılmaz, kayıt bu bilgisayarda kalır.
+Kullanıcı AGENTS.md'nin kendi kurallar bölümüne bir gönderim kuralı yazdıysa
+(ör. "her pazar push") o kurala uy: kuralın günüyse commit'ten sonra
+`git push` yap; reddedilirse zorlama (`--force` yok), hatayı raporda yaz.
+O kural varsa AGENTS.md'de ne yazıyorsa o geçerli, bu skill'deki varsayılan değil.
 
 ## 4. Rapor
 
@@ -75,7 +81,7 @@ Kısa tut:
 
 - Güncellenen: {DEVAM dosyaları, birer satır}
 - Yarın ilk iş: {en önemli projenin "Sıradaki adım"ı}
-- Git: {commit kısa kimliği ya da "Git yok"}
+- Git: {commit kısa kimliği ya da "Git yok"}{gönderildiyse " + gönderildi"}
 ```
 
 Son satır: "Günlük, oturumu kapatınca arka planda yazılacak."
